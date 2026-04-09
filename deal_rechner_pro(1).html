@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deal Rechner Pro</title>
+  <style>
+    :root{--cream:#faf8f4;--warm:#fff9f4;--sand:#fdf7f3;--line:#e8ddd0;--text:#2b2420;--muted:#7a6d64;--terra:#c96b3a;--terra-dark:#a8512a;--shadow:0 4px 18px rgba(80,45,20,.08);--shadow-lg:0 8px 32px rgba(80,45,20,.10)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--cream);color:var(--text)}
+    h1,h2{font-family:Georgia,"Times New Roman",serif}
+    .page{max-width:1280px;margin:0 auto;padding:16px 16px 110px}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+    .tab-btn{height:42px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;font-size:15px;font-weight:700}
+    .tab-btn.active{background:var(--terra);border-color:var(--terra);color:#fff}
+    .tab-btn:hover:not(.active){background:var(--sand);color:var(--terra)}
+    .page-panel{display:none}.page-panel.active{display:block}
+    .hero{background:var(--warm);border:1px solid var(--line);border-radius:28px;padding:24px;box-shadow:var(--shadow-lg);margin-bottom:20px}
+    .hero-top{display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .eyebrow{display:inline-flex;gap:8px;align-items:center;color:var(--terra);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;margin-bottom:10px}
+    .eyebrow::before{content:"";width:24px;height:2px;background:var(--terra);border-radius:2px}
+    h1{font-size:clamp(28px,4vw,52px);line-height:1.04;letter-spacing:-1px;margin:0}
+    .accent{color:var(--terra)}
+    .lead{color:var(--muted);font-size:17px;line-height:1.7;max-width:760px;margin:16px 0 0}
+    .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-self:flex-start;transform:translateY(-13px)}
+    .badge{border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px;text-align:center;background:#fff;white-space:nowrap}
+    .badge.good{background:#ecfdf3;border-color:#b7ebc5;color:#166534}
+    .badge.mid{background:#fffbeb;border-color:#f7d99a;color:#92400e}
+    .badge.bad{background:#fef2f2;border-color:#f4b4b4;color:#b91c1c}
+    .metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+    .metric,.card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+    .metric{padding:18px}
+    .metric .label{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--terra);text-transform:uppercase;margin-bottom:10px}
+    .metric .value{font-size:26px;font-weight:700;line-height:1.1}
+    .metric .sub{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+    .layout{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:20px}
+    .left{display:flex;flex-direction:column;gap:20px}
+    .sticky{position:sticky;top:16px}
+    .card h2{margin:0;font-size:20px}
+    .card .head{padding:20px 20px 16px;border-bottom:1px solid #f0ebe2}
+    .card .body{padding:20px}
+    .section{display:flex;flex-direction:column;gap:16px}
+    .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+    .grid2>*{min-width:0}
+    .field{display:flex;flex-direction:column;gap:6px}
+    label{font-size:14px;font-weight:700}
+    input,button{font:inherit}
+    input[type="text"],input[type="number"]{width:100%;max-width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 12px;color:var(--text);outline:none}
+    input:focus{border-color:var(--terra)}
+    .soft{background:var(--warm);border:1px solid var(--line);border-radius:16px;padding:16px}
+    .soft.small{font-size:13px;color:var(--muted)}
+    .row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #f0ebe2}
+    .row:last-child{border-bottom:none}
+    .row span{color:var(--muted);font-size:14px}.row strong{font-size:14px}
+    .chips,.buttons4,.actions{display:grid;gap:8px}
+    .chips{grid-template-columns:repeat(2,1fr)}.buttons4{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:1fr 1fr}
+    .btn{height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;font-size:14px;font-weight:600}
+    .btn:hover{background:var(--sand);color:var(--terra)}
+    .btn.active{background:var(--terra);border-color:var(--terra);color:#fff}
+    .btn.primary{background:var(--terra);border-color:var(--terra);color:#fff}
+    .btn.primary:hover{background:var(--terra-dark)}
+    .btn:disabled{cursor:not-allowed;opacity:.5}
+    .slider-wrap{display:flex;flex-direction:column;gap:6px}
+    .slider-head{display:flex;justify-content:space-between;font-size:14px}
+    input[type="range"]{width:100%;accent-color:var(--terra)}
+    .right{display:flex;flex-direction:column;gap:20px}
+    .cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .cards2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .suggestions{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);margin-top:4px}
+    .suggestion{width:100%;border:0;background:#fff;padding:12px 14px;text-align:left;border-bottom:1px solid #f0ebe2;cursor:pointer;display:block}
+    .suggestion:last-child{border-bottom:none}.suggestion:hover{background:var(--sand)}
+    .saved{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--warm);margin-bottom:10px}
+    .saved:last-child{margin-bottom:0}.saved .meta{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.6}
+    .delete-btn{width:38px;height:38px;flex-shrink:0}
+    .bottom-bar{display:none}
+    @media(max-width:1100px){.metrics{grid-template-columns:repeat(3,1fr)}.layout{grid-template-columns:1fr}.sticky{position:static}.cards4{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:760px){.page{padding:12px 12px 100px}.hero{padding:16px}.hero-top{align-items:flex-start}.badges{grid-template-columns:1fr;transform:none;width:100%}.metrics{grid-template-columns:repeat(2,1fr)}.grid2,.cards2,.cards4,.buttons4,.actions{grid-template-columns:1fr}.chips{grid-template-columns:repeat(2,1fr)}.bottom-bar{display:block;position:fixed;left:0;right:0;bottom:0;background:rgba(250,248,244,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px;z-index:20}.bottom-bar .inner{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:1280px;margin:0 auto}}
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="tabs">
+    <button id="tabDeal" class="tab-btn active" type="button">Deal Rechner</button>
+    <button id="tabFinance" class="tab-btn" type="button">Finanzierungsrechner</button>
+  </div>
+
+  <!-- DEAL PAGE -->
+  <div id="dealPage" class="page-panel active">
+    <div class="hero">
+      <div class="hero-top">
+        <div style="max-width:760px">
+          <div class="eyebrow">Deal Rechner Pro</div>
+          <h1>Immobilien-Deals <span class="accent">sauber prüfen</span></h1>
+          <p class="lead">Mobil optimierter Investoren-Check mit Cashflow, AfA, Lagebewertung, Kaufempfehlung und PDF-Export.</p>
+        </div>
+        <div class="badges">
+          <div id="ratingBadge" class="badge bad">Bewertung: Schlecht</div>
+          <div id="recommendationBadge" class="badge bad">Empfehlung: Nein</div>
+          <div id="scoreBadge" class="badge">Score: 0/100</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="label">Cashflow</div><div class="value" id="metricCashflow">0 €</div><div class="sub">pro Monat</div></div>
+      <div class="metric"><div class="label">Cashflow nach AfA</div><div class="value" id="metricCashflowTax">0 €</div><div class="sub">pro Monat</div></div>
+      <div class="metric"><div class="label">Bruttorendite</div><div class="value" id="metricYield">0,00 %</div><div class="sub">auf Kaufpreis</div></div>
+      <div class="metric"><div class="label">Faktor</div><div class="value" id="metricFactor">0</div><div class="sub">Kaufpreis / Jahresmiete</div></div>
+      <div class="metric"><div class="label">Break-even Preis</div><div class="value" id="metricBreakEven">0 €</div><div class="sub">ungefähr</div></div>
+    </div>
+
+    <div class="layout">
+      <div class="left"><div class="sticky">
+
+        <div class="card">
+          <div class="head"><h2>Objektdaten</h2></div>
+          <div class="body"><div class="section">
+
+            <div class="field">
+              <label for="dealName">Objektname</label>
+              <input id="dealName" type="text" placeholder="z. B. 2,5-Zimmer Wohnung">
+            </div>
+
+            <div class="field">
+              <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
+                <label>Adresse</label>
+                <button id="toggleAddressDetails" class="btn" type="button" style="height:34px;padding:0 12px;font-size:13px">Aufklappen</button>
+              </div>
+              <div id="addressDetailsWrap" style="display:none">
+                <div class="soft" style="display:flex;flex-direction:column;gap:12px;margin-top:8px">
+                  <div class="field">
+                    <label for="street">Straße und Hausnummer</label>
+                    <input id="street" type="text" placeholder="z. B. Musterstr. 1">
+                    <div id="addressSearchInfo" style="font-size:12px;color:var(--muted);display:none">Suche Adressvorschläge…</div>
+                    <div id="suggestions" class="suggestions" style="display:none"></div>
+                  </div>
+                  <div class="grid2">
+                    <div class="field"><label for="zipCode">PLZ</label><input id="zipCode" type="text" placeholder="46145"></div>
+                    <div class="field"><label for="city">Stadt</label><input id="city" type="text" placeholder="Oberhausen"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div class="field"><label for="purchasePrice">Kaufpreis (€)</label><input id="purchasePrice" type="number" placeholder="109000"></div>
+              <div class="field"><label for="coldRent">Kaltmiete mtl. (€)</label><input id="coldRent" type="number" placeholder="435"></div>
+              <div class="field"><label for="livingSpace">Wohnfläche (m²)</label><input id="livingSpace" type="number" placeholder="58"></div>
+              <div class="field"><label for="yearBuilt">Baujahr</label><input id="yearBuilt" type="number" placeholder="1959"></div>
+              <div class="field"><label for="totalHausgeld">Hausgeld gesamt (€)</label><input id="totalHausgeld" type="number" placeholder="264"></div>
+              <div class="field"><label for="umlagefaehig">davon umlagefähig (€)</label><input id="umlagefaehig" type="number" placeholder="175"></div>
+            </div>
+
+            <div class="soft small">Nicht umlagefähige Kosten: <strong id="nonApportionableCostsValue" style="color:var(--text)">0 €</strong></div>
+
+            <div class="field">
+              <label>Mikrolage</label>
+              <div class="chips" id="microLocationButtons">
+                <button class="btn" data-value="Sehr gut" type="button">Sehr gut</button>
+                <button class="btn" data-value="Gut" type="button">Gut</button>
+                <button class="btn active" data-value="Mittel" type="button">Mittel</button>
+                <button class="btn" data-value="Einfach" type="button">Einfach</button>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="saveDeal" class="btn primary" type="button">Speichern</button>
+              <button id="exportPdf" class="btn" type="button">PDF exportieren</button>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+          <div class="head"><h2>Finanzierung &amp; Standards</h2></div>
+          <div class="body"><div class="section">
+            <div class="slider-wrap"><div class="slider-head"><span>Zins</span><span id="interestRateDisplay">4,5 %</span></div><input id="interestRate" type="range" min="1" max="8" step="0.1" value="4.5"></div>
+            <div class="slider-wrap"><div class="slider-head"><span>Tilgung</span><span id="repaymentRateDisplay">2,0 %</span></div><input id="repaymentRate" type="range" min="1" max="5" step="0.1" value="2.0"></div>
+            <hr style="border:none;border-top:1px solid var(--line)">
+            <div class="slider-wrap"><div class="slider-head"><span>Grunderwerbsteuer</span><span id="transferTaxDisplay">6,5 %</span></div><input id="transferTax" type="range" min="0" max="8" step="0.1" value="6.5"></div>
+            <div class="slider-wrap"><div class="slider-head"><span>Notar / Gericht</span><span id="notaryDisplay">2,0 %</span></div><input id="notary" type="range" min="0" max="4" step="0.1" value="2.0"></div>
+            <div class="field">
+              <div style="display:flex;justify-content:space-between;font-size:14px"><span>Makler</span><span id="brokerDisplay">0,00 %</span></div>
+              <div class="buttons4" id="brokerButtons">
+                <button class="btn active" data-value="0" type="button">0 %</button>
+                <button class="btn" data-value="3.57" type="button">3,57 %</button>
+                <button class="btn" data-value="4.76" type="button">4,76 %</button>
+                <button class="btn" data-value="5.95" type="button">5,95 %</button>
+              </div>
+            </div>
+            <div class="slider-wrap"><div class="slider-head"><span>Mietausfall</span><span id="vacancyRiskDisplay">2,0 %</span></div><input id="vacancyRisk" type="range" min="0" max="10" step="0.1" value="2.0"></div>
+            <div class="slider-wrap"><div class="slider-head"><span>Persönlicher Steuersatz</span><span id="taxRateDisplay">42 %</span></div><input id="taxRate" type="range" min="0" max="50" step="1" value="42"></div>
+            <hr style="border:none;border-top:1px solid var(--line)">
+            <div class="field">
+              <div style="display:flex;justify-content:space-between;font-size:14px"><span>AfA-Modell</span><span id="afaModeLabel">Linear 2,0 %</span></div>
+              <div class="grid2" id="afaModeButtons">
+                <button class="btn active" data-value="linear" type="button">Linear</button>
+                <button class="btn" data-value="degressive" type="button">Degressiv 5 %</button>
+              </div>
+              <div id="afaHint" class="soft small">Degressive AfA ist hier nicht verfügbar. Linear gilt automatisch: ab 2023 = 3 %, ab 1926 = 2 %, vor 1925 = 2,5 %.</div>
+            </div>
+          </div></div>
+        </div>
+
+      </div></div><!-- /left -->
+
+      <div class="right">
+        <div class="cards4">
+          <div class="metric"><div class="label">Preis pro m²</div><div class="value" id="metricPricePerSqm">0 €</div><div class="sub">auf Wohnfläche</div></div>
+          <div class="metric"><div class="label">Makrolage</div><div class="value" id="metricMacroLocation">–</div><div class="sub" id="metricCity">–</div></div>
+          <div class="metric"><div class="label">AfA jährlich</div><div class="value" id="metricAfaYearly">0 €</div><div class="sub" id="metricAfaLabel">Linear 2,0 %</div></div>
+          <div class="metric"><div class="label">Kaufempfehlung</div><div class="value" id="metricRecommendation" style="color:#b91c1c">Nein</div><div class="sub" id="metricRecommendationReason">–</div></div>
+        </div>
+
+        <div class="card">
+          <div class="head"><h2>Lagebewertung</h2></div>
+          <div class="body"><div class="cards2">
+            <div class="soft">
+              <div class="row"><span>Stadt</span><strong id="outCity">–</strong></div>
+              <div class="row"><span>Makrolage</span><strong id="outMacro">–</strong></div>
+              <div class="row"><span>Mikrolage</span><strong id="outMicro">Mittel</strong></div>
+              <div class="row"><span>Angepasstes Mietpotenzial</span><strong id="outAdjustedRent">0 €</strong></div>
+            </div>
+            <div class="soft small">Die Makrolage wird automatisch als A-, B-, C- oder D-Stadt eingestuft. Die Mikrolage wählst du manuell, damit Straßenlage und Umfeld berücksichtigt werden.</div>
+          </div></div>
+        </div>
+
+        <div class="card">
+          <div class="head"><h2>Auswertung</h2></div>
+          <div class="body"><div class="cards2">
+            <div class="soft">
+              <div class="row"><span>Jahreskaltmiete</span><strong id="outYearlyRent">0 €</strong></div>
+              <div class="row"><span>Kaufnebenkosten</span><strong id="outPurchaseCosts">0 €</strong></div>
+              <div class="row"><span>Gesamtinvestition</span><strong id="outTotalInvestment">0 €</strong></div>
+              <div class="row"><span>Monatsrate</span><strong id="outMonthlyDebt">0 €</strong></div>
+              <div class="row"><span>Jahresrate</span><strong id="outAnnualDebt">0 €</strong></div>
+              <div class="row"><span>Mietausfall mtl.</span><strong id="outMonthlyVacancy">0 €</strong></div>
+              <div class="row"><span>Baujahr</span><strong id="outYearBuilt">–</strong></div>
+            </div>
+            <div class="soft">
+              <div class="row"><span>Nicht umlagefähige Kosten</span><strong id="outNonApportionable">0 €</strong></div>
+              <div class="row"><span>Nettorendite</span><strong id="outNetYield">0,00 %</strong></div>
+              <div class="row"><span>Jahres-Cashflow</span><strong id="outYearlyCashflow">0 €</strong></div>
+              <div class="row"><span>Benötigtes Eigenkapital</span><strong id="outEquityNeeded">0 €</strong></div>
+              <div class="row"><span>EK-Rendite</span><strong id="outEquityReturn">0,00 %</strong></div>
+              <div class="row"><span>Deal Score</span><strong id="outScore">0/100</strong></div>
+              <div class="row"><span>AfA-Satz</span><strong id="outAfaRate">0,0 %</strong></div>
+              <div class="row"><span>Nutzungsdauer</span><strong id="outUsefulLife">– Jahre</strong></div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="card">
+          <div class="head"><h2>Automatische Kaufempfehlung</h2></div>
+          <div class="body">
+            <div class="soft">
+              <div id="recommendationTitle" style="margin-bottom:8px;font-size:28px;font-weight:700;color:#b91c1c">Nein</div>
+              <p id="recommendationText" style="margin:0;color:var(--muted);font-size:15px;line-height:1.7">Bitte Objektdaten eingeben.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="head"><h2>Gespeicherte Deals</h2></div>
+          <div class="body"><div id="savedDeals"><div class="soft small">Noch keine Deals gespeichert.</div></div></div>
+        </div>
+      </div><!-- /right -->
+    </div><!-- /layout -->
+  </div><!-- /dealPage -->
+
+  <!-- FINANCE PAGE -->
+  <div id="financePage" class="page-panel">
+    <div class="hero">
+      <div class="hero-top">
+        <div style="max-width:760px">
+          <div class="eyebrow">Finanzierungsrechner</div>
+          <h1>Finanzierung <span class="accent">sauber berechnen</span></h1>
+          <p class="lead">Berechne Kreditsumme, Monatsrate, Laufzeit, Zinskosten und Gesamtrückzahlung. Werte können direkt aus dem Deal-Rechner übernommen werden.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="left"><div class="sticky">
+        <div class="card">
+          <div class="head"><h2>Finanzierungsdaten</h2></div>
+          <div class="body"><div class="section">
+            <div class="actions">
+              <button id="copyDealToFinance" class="btn primary" type="button">Aus Deal-Rechner übernehmen</button>
+              <button id="recalcFinance" class="btn" type="button">Neu berechnen</button>
+            </div>
+            <div class="grid2">
+              <div class="field"><label for="financePurchasePrice">Kaufpreis (€)</label><input id="financePurchasePrice" type="number" placeholder="109000"></div>
+              <div class="field"><label for="financeEquity">Eigenkapital (€)</label><input id="financeEquity" type="number" placeholder="0"></div>
+              <div class="field"><label for="financeLoanAmount">Kreditsumme (€)</label><input id="financeLoanAmount" type="number" placeholder="109000"></div>
+              <div class="field"><label for="financeInterest">Zins (%)</label><input id="financeInterest" type="number" step="0.1" placeholder="4.5"></div>
+              <div class="field"><label for="financeRepayment">Tilgung (%)</label><input id="financeRepayment" type="number" step="0.1" placeholder="2.0"></div>
+              <div class="field"><label for="financeYears">Laufzeit (Jahre)</label><input id="financeYears" type="number" placeholder="30"></div>
+            </div>
+            <div class="soft small">Die Kreditsumme kann manuell eingegeben oder automatisch aus Kaufpreis minus Eigenkapital berechnet werden.</div>
+          </div></div>
+        </div>
+      </div></div>
+
+      <div class="right">
+        <div class="cards4">
+          <div class="metric"><div class="label">Monatsrate</div><div class="value" id="financeMetricMonthly">0 €</div><div class="sub">Annuität pro Monat</div></div>
+          <div class="metric"><div class="label">Kreditsumme</div><div class="value" id="financeMetricLoan">0 €</div><div class="sub">tatsächlicher Kredit</div></div>
+          <div class="metric"><div class="label">Gesamtzinsen</div><div class="value" id="financeMetricInterestTotal">0 €</div><div class="sub">über gesamte Laufzeit</div></div>
+          <div class="metric"><div class="label">Gesamtzahlung</div><div class="value" id="financeMetricTotalPayment">0 €</div><div class="sub">Kredit + Zinsen</div></div>
+        </div>
+
+        <div class="card">
+          <div class="head"><h2>Zusammenfassung</h2></div>
+          <div class="body"><div class="cards2">
+            <div class="soft">
+              <div class="row"><span>Kaufpreis</span><strong id="financeOutPurchasePrice">0 €</strong></div>
+              <div class="row"><span>Eigenkapital</span><strong id="financeOutEquity">0 €</strong></div>
+              <div class="row"><span>Kreditsumme</span><strong id="financeOutLoanAmount">0 €</strong></div>
+              <div class="row"><span>Zins</span><strong id="financeOutInterest">0 %</strong></div>
+              <div class="row"><span>Tilgung</span><strong id="financeOutRepayment">0 %</strong></div>
+            </div>
+            <div class="soft">
+              <div class="row"><span>Laufzeit</span><strong id="financeOutYears">0 Jahre</strong></div>
+              <div class="row"><span>Monatliche Rate</span><strong id="financeOutMonthly">0 €</strong></div>
+              <div class="row"><span>Gesamte Zinsen</span><strong id="financeOutInterestTotal">0 €</strong></div>
+              <div class="row"><span>Gesamte Zahlung</span><strong id="financeOutTotalPayment">0 €</strong></div>
+              <div class="row"><span>Restschuld nach Laufzeit</span><strong id="financeOutRemaining">0 €</strong></div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="card">
+          <div class="head"><h2>Analytische Einordnung</h2></div>
+          <div class="body">
+            <div id="financeAnalysis" class="soft small">Bitte Finanzierungsdaten eingeben.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /financePage -->
+
+</div><!-- /page -->
+
+<div class="bottom-bar">
+  <div class="inner">
+    <button id="saveDealMobile" class="btn primary" type="button">Speichern</button>
+    <button id="exportPdfMobile" class="btn" type="button">PDF</button>
+  </div>
+</div>
+
+<script>
+const state = {
+  broker: 0,
+  microLocation: 'Mittel',
+  afaMode: 'linear',
+  showAddressDetails: false,
+  deals: [],
+  addressSuggestions: []
+};
+
+const $ = id => document.getElementById(id);
+const setText = (id, val) => { const el=$(id); if(el) el.textContent=val; };
+const formatCurrency = v => new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Number.isFinite(v)?v:0);
+const formatPercent = v => `${(Number.isFinite(v)?v:0).toFixed(2)} %`;
+const num = id => { const el=$(id); return el?Number(el.value||0):0; };
+const txt = id => { const el=$(id); return el?String(el.value||'').trim():''; };
+
+function setActiveButton(groupSel, value) {
+  document.querySelectorAll(groupSel+' .btn').forEach(btn => btn.classList.toggle('active', btn.dataset.value===String(value)));
+}
+function updateBadge(el, text, tone) { if(!el)return; el.className='badge '+tone; el.textContent=text; }
+
+// --- Deal Logic ---
+function ratingFromCashflow(c) {
+  if(c>100) return {text:'Gut',tone:'good'};
+  if(c>=0) return {text:'Mittel',tone:'mid'};
+  return {text:'Schlecht',tone:'bad'};
+}
+function scoreDeal(grossYield,factor,cashflow,macro,micro) {
+  let s=0;
+  if(cashflow>100)s+=35; else if(cashflow>=0)s+=22; else if(cashflow>=-100)s+=10;
+  if(grossYield>=6)s+=25; else if(grossYield>=5)s+=18; else if(grossYield>=4)s+=10;
+  if(factor<=15)s+=20; else if(factor<=18)s+=14; else if(factor<=20)s+=8;
+  if(macro==='A')s+=10; else if(macro==='B')s+=7; else if(macro==='C')s+=4;
+  if(micro==='Sehr gut')s+=10; else if(micro==='Gut')s+=7; else if(micro==='Mittel')s+=4;
+  if(s>=80)return{score:s,text:'Sehr stark'};
+  if(s>=60)return{score:s,text:'Interessant'};
+  if(s>=40)return{score:s,text:'Grenzwertig'};
+  return{score:s,text:'Schwach'};
+}
+function getAfaConfig(yearBuilt,afaMode) {
+  const r = yearBuilt>=2023?0.03:yearBuilt<1925?0.025:0.02;
+  const life = yearBuilt>=2023?33:yearBuilt<1925?40:50;
+  const degAllowed = yearBuilt>=2023&&yearBuilt<=2029;
+  const applied = afaMode==='degressive'&&degAllowed?0.05:r;
+  const label = afaMode==='degressive'&&degAllowed?'Degressiv 5 %':`Linear ${(r*100).toFixed(1)} %`;
+  return{linearAfaRate:r,linearUsefulLife:life,degressiveAllowed:degAllowed,appliedAfaRate:applied,afaTypeLabel:label};
+}
+function classifyMacroLocation(cityInput) {
+  const c=(cityInput||'').trim().toLowerCase();
+  if(['berlin','hamburg','münchen','muenchen','köln','koeln','frankfurt','stuttgart','düsseldorf','duesseldorf'].includes(c))return 'A';
+  if(['essen','dortmund','bochum','bonn','hannover','bremen','leipzig','dresden','münster','muenster','nürnberg','nuernberg'].includes(c))return 'B';
+  if(['oberhausen','duisburg','gelsenkirchen','herne','krefeld','wuppertal','mülheim','muelheim'].includes(c))return 'C';
+  return 'D';
+}
+function getLocationAdjustment(micro) {
+  if(micro==='Sehr gut')return 0.1; if(micro==='Gut')return 0.05; if(micro==='Einfach')return -0.1; return 0;
+}
+function getRecommendation(score,cashflow,grossYield) {
+  if(cashflow>0&&grossYield>=5&&score>=65)return{text:'Kaufen',tone:'good',reason:'positive Kennzahlen und tragfähiger Cashflow'};
+  if(cashflow>=-150&&grossYield>=4.5&&score>=45)return{text:'Prüfen',tone:'mid',reason:'interessant, aber nur nach genauer Prüfung von Lage, Zustand und Hausgeld'};
+  return{text:'Nein',tone:'bad',reason:'für eine Kapitalanlage aktuell wirtschaftlich nicht stark genug'};
+}
+function getFullAddress() {
+  const s=txt('street'),z=txt('zipCode'),c=txt('city');
+  return [s,[z,c].filter(Boolean).join(' ')].filter(Boolean).join(', ').trim()||'–';
+}
+function computeValues() {
+  const purchasePrice=num('purchasePrice'),coldRent=num('coldRent'),livingSpace=num('livingSpace'),yearBuilt=num('yearBuilt');
+  const totalHausgeld=num('totalHausgeld'),umlagefaehig=num('umlagefaehig');
+  const interestRate=num('interestRate'),repaymentRate=num('repaymentRate');
+  const transferTax=num('transferTax'),notary=num('notary'),vacancyRisk=num('vacancyRisk'),taxRate=num('taxRate');
+  const city=txt('city');
+  const nonApportionableCosts=Math.max(totalHausgeld-umlagefaehig,0);
+  const yearlyRentGross=coldRent*12;
+  const purchaseCostsRate=(transferTax+notary+state.broker)/100;
+  const purchaseCosts=purchasePrice*purchaseCostsRate;
+  const totalInvestment=purchasePrice+purchaseCosts;
+  const financingRate=(interestRate+repaymentRate)/100;
+  const monthlyDebtService=purchasePrice>0?(purchasePrice*financingRate)/12:0;
+  const annualDebtService=monthlyDebtService*12;
+  const monthlyVacancy=coldRent*(vacancyRisk/100);
+  const adjustedRentPotential=coldRent*(1+getLocationAdjustment(state.microLocation));
+  const monthlyCashflow=coldRent-nonApportionableCosts-monthlyVacancy-monthlyDebtService;
+  const yearlyCashflow=monthlyCashflow*12;
+  const factor=yearlyRentGross>0?purchasePrice/yearlyRentGross:0;
+  const grossYield=purchasePrice>0?(yearlyRentGross/purchasePrice)*100:0;
+  const netYield=totalInvestment>0?((yearlyRentGross-(nonApportionableCosts+monthlyVacancy)*12)/totalInvestment)*100:0;
+  const equityNeeded=purchaseCosts;
+  const equityReturn=equityNeeded>0?(yearlyCashflow/equityNeeded)*100:0;
+  const breakEvenPrice=financingRate>0?((coldRent-nonApportionableCosts-monthlyVacancy)*12)/financingRate:0;
+  const pricePerSqm=livingSpace>0?purchasePrice/livingSpace:0;
+  const afaBase=purchasePrice*0.8;
+  const afaConfig=getAfaConfig(yearBuilt,state.afaMode);
+  const afaYearly=afaBase*afaConfig.appliedAfaRate;
+  const taxSavingMonthly=(afaYearly*(taxRate/100))/12;
+  const cashflowAfterTax=monthlyCashflow+taxSavingMonthly;
+  const macroLocation=city?classifyMacroLocation(city):'–';
+  const rating=ratingFromCashflow(monthlyCashflow);
+  const score=scoreDeal(grossYield,factor,monthlyCashflow,macroLocation,state.microLocation);
+  const recommendation=getRecommendation(score.score,monthlyCashflow,grossYield);
+  return{purchasePrice,coldRent,livingSpace,yearBuilt,totalHausgeld,umlagefaehig,interestRate,repaymentRate,transferTax,notary,vacancyRisk,taxRate,nonApportionableCosts,yearlyRentGross,purchaseCosts,totalInvestment,monthlyDebtService,annualDebtService,monthlyVacancy,adjustedRentPotential,monthlyCashflow,yearlyCashflow,factor,grossYield,netYield,equityNeeded,equityReturn,breakEvenPrice,pricePerSqm,afaYearly,taxSavingMonthly,cashflowAfterTax,macroLocation,rating,score,recommendation,city,...afaConfig};
+}
+
+function updateDealUI() {
+  const v=computeValues();
+  const pct = (n,d=1) => n.toFixed(d).replace('.',',')+' %';
+  setText('interestRateDisplay',pct(v.interestRate));
+  setText('repaymentRateDisplay',pct(v.repaymentRate));
+  setText('transferTaxDisplay',pct(v.transferTax));
+  setText('notaryDisplay',pct(v.notary));
+  setText('vacancyRiskDisplay',pct(v.vacancyRisk));
+  setText('taxRateDisplay',v.taxRate.toFixed(0)+' %');
+  setText('brokerDisplay',state.broker.toFixed(2).replace('.',',')+' %');
+  setText('nonApportionableCostsValue',formatCurrency(v.nonApportionableCosts));
+  updateBadge($('ratingBadge'),'Bewertung: '+v.rating.text,v.rating.tone);
+  updateBadge($('recommendationBadge'),'Empfehlung: '+v.recommendation.text,v.recommendation.tone);
+  setText('scoreBadge','Score: '+v.score.score+'/100');
+  setText('metricCashflow',formatCurrency(v.monthlyCashflow));
+  const mc=$('metricCashflow'); if(mc)mc.style.color=v.monthlyCashflow>=0?'#166534':'#b91c1c';
+  setText('metricCashflowTax',formatCurrency(v.cashflowAfterTax));
+  const mct=$('metricCashflowTax'); if(mct)mct.style.color=v.cashflowAfterTax>=0?'#166534':'#b91c1c';
+  setText('metricYield',formatPercent(v.grossYield));
+  setText('metricFactor',v.factor.toFixed(1));
+  setText('metricBreakEven',formatCurrency(v.breakEvenPrice));
+  setText('metricPricePerSqm',formatCurrency(v.pricePerSqm));
+  setText('metricMacroLocation',v.macroLocation);
+  setText('metricCity',v.city||'–');
+  setText('metricAfaYearly',formatCurrency(v.afaYearly));
+  setText('metricAfaLabel',v.afaTypeLabel);
+  const mr=$('metricRecommendation');
+  if(mr){mr.textContent=v.recommendation.text;mr.style.color=v.recommendation.text==='Kaufen'?'#166534':v.recommendation.text==='Prüfen'?'#92400e':'#b91c1c';}
+  setText('metricRecommendationReason',v.recommendation.reason);
+  setText('outCity',v.city||'–');
+  setText('outMacro',v.macroLocation);
+  setText('outMicro',state.microLocation);
+  setText('outAdjustedRent',formatCurrency(v.adjustedRentPotential));
+  setText('outYearlyRent',formatCurrency(v.yearlyRentGross));
+  setText('outPurchaseCosts',formatCurrency(v.purchaseCosts));
+  setText('outTotalInvestment',formatCurrency(v.totalInvestment));
+  setText('outMonthlyDebt',formatCurrency(v.monthlyDebtService));
+  setText('outAnnualDebt',formatCurrency(v.annualDebtService));
+  setText('outMonthlyVacancy',formatCurrency(v.monthlyVacancy));
+  setText('outYearBuilt',v.yearBuilt?String(v.yearBuilt):'–');
+  setText('outNonApportionable',formatCurrency(v.nonApportionableCosts));
+  setText('outNetYield',formatPercent(v.netYield));
+  setText('outYearlyCashflow',formatCurrency(v.yearlyCashflow));
+  setText('outEquityNeeded',formatCurrency(v.equityNeeded));
+  setText('outEquityReturn',formatPercent(v.equityReturn));
+  setText('outScore',v.score.score+'/100');
+  setText('outAfaRate',(v.appliedAfaRate*100).toFixed(1).replace('.',',')+' %');
+  setText('outUsefulLife',v.linearUsefulLife+' Jahre');
+  const rt=$('recommendationTitle');
+  if(rt){rt.textContent=v.recommendation.text;rt.style.color=v.recommendation.text==='Kaufen'?'#166534':v.recommendation.text==='Prüfen'?'#92400e':'#b91c1c';}
+  setText('recommendationText','Diese Einschätzung basiert auf Cashflow, Rendite, Faktor und Lage. Aktuell ist der Deal '+v.recommendation.reason+'.');
+  setText('afaModeLabel',v.afaTypeLabel);
+  setText('afaHint',v.degressiveAllowed?'Degressive AfA ist für Fertigstellung zwischen 2023 und 2029 aktivierbar.':'Degressive AfA ist hier nicht verfügbar. Linear gilt automatisch: ab 2023 = 3 %, ab 1926 = 2 %, vor 1925 = 2,5 %.');
+  const dBtn=document.querySelector('#afaModeButtons [data-value="degressive"]');
+  if(dBtn)dBtn.disabled=!v.degressiveAllowed;
+}
+
+// --- Finance Logic ---
+function computeFinanceValues() {
+  const purchasePrice=num('financePurchasePrice'),equity=num('financeEquity');
+  const manualLoan=num('financeLoanAmount'),interest=num('financeInterest');
+  const repayment=num('financeRepayment'),years=num('financeYears');
+  const calcLoan=Math.max(purchasePrice-equity,0);
+  const loanAmount=manualLoan>0?manualLoan:calcLoan;
+  const monthlyRate=loanAmount>0&&(interest+repayment)>0?loanAmount*((interest+repayment)/100)/12:0;
+  const months=Math.max(years*12,0);
+  const mir=interest/100/12;
+  let rem=loanAmount,totalInt=0;
+  for(let i=0;i<months;i++){const ip=rem*mir;const pp=Math.max(monthlyRate-ip,0);totalInt+=ip;rem=Math.max(rem-pp,0);if(rem<=0)break;}
+  return{purchasePrice,equity,loanAmount,interest,repayment,years,monthlyRate,totalInterestPaid:totalInt,totalPayment:monthlyRate*months,remainingDebt:rem};
+}
+function updateFinanceUI() {
+  const f=computeFinanceValues();
+  setText('financeMetricMonthly',formatCurrency(f.monthlyRate));
+  setText('financeMetricLoan',formatCurrency(f.loanAmount));
+  setText('financeMetricInterestTotal',formatCurrency(f.totalInterestPaid));
+  setText('financeMetricTotalPayment',formatCurrency(f.totalPayment));
+  setText('financeOutPurchasePrice',formatCurrency(f.purchasePrice));
+  setText('financeOutEquity',formatCurrency(f.equity));
+  setText('financeOutLoanAmount',formatCurrency(f.loanAmount));
+  setText('financeOutInterest',f.interest.toFixed(2).replace('.',',')+' %');
+  setText('financeOutRepayment',f.repayment.toFixed(2).replace('.',',')+' %');
+  setText('financeOutYears',f.years+' Jahre');
+  setText('financeOutMonthly',formatCurrency(f.monthlyRate));
+  setText('financeOutInterestTotal',formatCurrency(f.totalInterestPaid));
+  setText('financeOutTotalPayment',formatCurrency(f.totalPayment));
+  setText('financeOutRemaining',formatCurrency(f.remainingDebt));
+  const analysis=$('financeAnalysis');
+  if(analysis&&f.loanAmount>0&&f.monthlyRate>0){
+    const ltv=f.purchasePrice>0?(f.loanAmount/f.purchasePrice*100).toFixed(1):'–';
+    const zPct=f.totalPayment>0?(f.totalInterestPaid/f.totalPayment*100).toFixed(1):'–';
+    const ekPct=f.purchasePrice>0?(f.equity/f.purchasePrice*100).toFixed(1):'–';
+    analysis.innerHTML=`<div class="row"><span>Beleihungsquote (LTV)</span><strong>${ltv} %</strong></div><div class="row"><span>Eigenkapitalanteil</span><strong>${ekPct} %</strong></div><div class="row"><span>Zinsanteil an Gesamtzahlung</span><strong>${zPct} %</strong></div><div class="row"><span>Monatliche Belastung</span><strong>${formatCurrency(f.monthlyRate)}</strong></div>`;
+  } else if(analysis){
+    analysis.textContent='Bitte Finanzierungsdaten eingeben.';
+  }
+}
+
+// --- Saved Deals ---
+function renderSavedDeals() {
+  const box=$('savedDeals');
+  if(!box)return;
+  if(!state.deals.length){box.innerHTML='<div class="soft small">Noch keine Deals gespeichert.</div>';return;}
+  box.innerHTML='';
+  state.deals.forEach(deal=>{
+    const el=document.createElement('div');
+    el.className='saved';
+    el.innerHTML=`<div><div style="font-weight:700">${deal.dealName||'–'}</div><div class="meta">${deal.address||'–'}</div><div class="meta">KP: ${formatCurrency(deal.purchasePrice)} • Miete: ${formatCurrency(deal.coldRent)} • ${deal.livingSpace} m²</div><div class="meta">Cashflow: ${formatCurrency(deal.cashflow)} • Bewertung: ${deal.rating} • Empfehlung: ${deal.recommendation}</div></div><button class="btn delete-btn" type="button">✕</button>`;
+    el.querySelector('.delete-btn').addEventListener('click',()=>{state.deals=state.deals.filter(d=>d.id!==deal.id);localStorage.setItem('immo-deals',JSON.stringify(state.deals));renderSavedDeals();});
+    box.appendChild(el);
+  });
+}
+function saveDeal() {
+  const v=computeValues();
+  const newDeal={id:crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2),dealName:txt('dealName')||'Unbenanntes Objekt',address:getFullAddress(),purchasePrice:v.purchasePrice,coldRent:v.coldRent,livingSpace:v.livingSpace,totalHausgeld:v.totalHausgeld,umlagefaehig:v.umlagefaehig,yearBuilt:v.yearBuilt,city:v.city,cashflow:v.monthlyCashflow,rating:v.rating.text,recommendation:v.recommendation.text};
+  state.deals=[newDeal,...state.deals];
+  localStorage.setItem('immo-deals',JSON.stringify(state.deals));
+  renderSavedDeals();
+}
+
+// --- PDF ---
+function exportPdf() {
+  const v=computeValues();
+  const rc=v.recommendation.text==='Kaufen'?'#166534':v.recommendation.text==='Prüfen'?'#92400e':'#b91c1c';
+  const win=window.open('','_blank','width=900,height=1200');
+  if(!win){alert('Bitte Pop-ups für diese Seite erlauben.');return;}
+  win.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>${txt('dealName')||'Deal'} – Auswertung</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;padding:28px;color:#2b2420;background:#faf8f4;font-size:13px}h1{margin:0 0 4px;font-size:22px;font-family:Georgia,serif}h2{margin:20px 0 8px;font-size:14px;font-family:Georgia,serif;color:#c96b3a;border-bottom:2px solid #e8ddd0;padding-bottom:3px}.muted{color:#7a6d64;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.card{border:1px solid #e8ddd0;border-radius:10px;padding:12px;background:#fff}.row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #f0ebe2;font-size:12px}.row:last-child{border-bottom:none}.row span{color:#7a6d64}.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;background:#fdf7f3;border:1px solid #e8ddd0;margin-right:5px;font-weight:700}@media print{body{padding:16px}}</style></head><body>
+<h1>${txt('dealName')||'Immobilien-Deal'}</h1><div class="muted">${getFullAddress()}</div>
+<div style="margin-top:8px"><span class="badge">Empfehlung: <span style="color:${rc}">${v.recommendation.text}</span></span><span class="badge">Bewertung: ${v.rating.text}</span><span class="badge">Score: ${v.score.score}/100</span></div>
+<h2>Kaufempfehlung</h2>
+<div class="card"><div style="font-size:18px;font-weight:700;color:${rc};margin-bottom:4px">${v.recommendation.text}</div><div style="color:#7a6d64;font-size:13px">Diese Einschätzung basiert auf Cashflow, Rendite, Faktor und Lage. Aktuell ist der Deal ${v.recommendation.reason}.</div></div>
+<h2>Objektdaten &amp; Eingaben</h2><div class="grid">
+<div class="card">
+<div class="row"><span>Kaufpreis</span><strong>${formatCurrency(v.purchasePrice)}</strong></div>
+<div class="row"><span>Kaltmiete monatlich</span><strong>${formatCurrency(v.coldRent)}</strong></div>
+<div class="row"><span>Wohnfläche</span><strong>${v.livingSpace} m²</strong></div>
+<div class="row"><span>Baujahr</span><strong>${v.yearBuilt||'–'}</strong></div>
+<div class="row"><span>Hausgeld gesamt</span><strong>${formatCurrency(v.totalHausgeld)}</strong></div>
+<div class="row"><span>davon umlagefähig</span><strong>${formatCurrency(v.umlagefaehig)}</strong></div>
+<div class="row"><span>nicht umlagefähig</span><strong>${formatCurrency(v.nonApportionableCosts)}</strong></div>
+</div>
+<div class="card">
+<div class="row"><span>Makrolage</span><strong>${v.macroLocation}</strong></div>
+<div class="row"><span>Mikrolage</span><strong>${state.microLocation}</strong></div>
+<div class="row"><span>Zins</span><strong>${v.interestRate.toFixed(1)} %</strong></div>
+<div class="row"><span>Tilgung</span><strong>${v.repaymentRate.toFixed(1)} %</strong></div>
+<div class="row"><span>Grunderwerbsteuer</span><strong>${v.transferTax.toFixed(1)} %</strong></div>
+<div class="row"><span>Notar / Gericht</span><strong>${v.notary.toFixed(1)} %</strong></div>
+<div class="row"><span>Makler</span><strong>${state.broker.toFixed(2)} %</strong></div>
+<div class="row"><span>Mietausfallrisiko</span><strong>${v.vacancyRisk.toFixed(1)} %</strong></div>
+<div class="row"><span>Steuersatz</span><strong>${v.taxRate} %</strong></div>
+<div class="row"><span>AfA-Modell</span><strong>${v.afaTypeLabel}</strong></div>
+</div></div>
+<h2>Wirtschaftlichkeit</h2><div class="grid">
+<div class="card">
+<div class="row"><span>Preis pro m²</span><strong>${formatCurrency(v.pricePerSqm)}</strong></div>
+<div class="row"><span>Bruttorendite</span><strong>${formatPercent(v.grossYield)}</strong></div>
+<div class="row"><span>Nettorendite</span><strong>${formatPercent(v.netYield)}</strong></div>
+<div class="row"><span>Faktor</span><strong>${v.factor.toFixed(1)}</strong></div>
+<div class="row"><span>Break-even Preis</span><strong>${formatCurrency(v.breakEvenPrice)}</strong></div>
+<div class="row"><span>Angepasstes Mietpotenzial</span><strong>${formatCurrency(v.adjustedRentPotential)}</strong></div>
+</div>
+<div class="card">
+<div class="row"><span>Cashflow monatlich</span><strong style="color:${v.monthlyCashflow>=0?'#166534':'#b91c1c'}">${formatCurrency(v.monthlyCashflow)}</strong></div>
+<div class="row"><span>Cashflow nach AfA/Steuer</span><strong style="color:${v.cashflowAfterTax>=0?'#166534':'#b91c1c'}">${formatCurrency(v.cashflowAfterTax)}</strong></div>
+<div class="row"><span>Jahres-Cashflow</span><strong>${formatCurrency(v.yearlyCashflow)}</strong></div>
+<div class="row"><span>Monatsrate</span><strong>${formatCurrency(v.monthlyDebtService)}</strong></div>
+<div class="row"><span>Jahresrate</span><strong>${formatCurrency(v.annualDebtService)}</strong></div>
+<div class="row"><span>Mietausfall monatlich</span><strong>${formatCurrency(v.monthlyVacancy)}</strong></div>
+<div class="row"><span>Steuervorteil monatlich</span><strong>${formatCurrency(v.taxSavingMonthly)}</strong></div>
+</div></div>
+<h2>Investition &amp; AfA</h2><div class="grid">
+<div class="card">
+<div class="row"><span>Kaufnebenkosten</span><strong>${formatCurrency(v.purchaseCosts)}</strong></div>
+<div class="row"><span>Gesamtinvestition</span><strong>${formatCurrency(v.totalInvestment)}</strong></div>
+<div class="row"><span>Benötigtes Eigenkapital</span><strong>${formatCurrency(v.equityNeeded)}</strong></div>
+<div class="row"><span>EK-Rendite</span><strong>${formatPercent(v.equityReturn)}</strong></div>
+<div class="row"><span>Deal Score</span><strong>${v.score.score}/100 (${v.score.text})</strong></div>
+</div>
+<div class="card">
+<div class="row"><span>AfA-Satz</span><strong>${(v.appliedAfaRate*100).toFixed(1)} %</strong></div>
+<div class="row"><span>AfA jährlich</span><strong>${formatCurrency(v.afaYearly)}</strong></div>
+<div class="row"><span>Steuervorteil jährlich</span><strong>${formatCurrency(v.taxSavingMonthly*12)}</strong></div>
+<div class="row"><span>Nutzungsdauer</span><strong>${v.linearUsefulLife} Jahre</strong></div>
+</div></div>
+<div style="margin-top:20px;font-size:11px;color:#a89888;border-top:1px solid #e8ddd0;padding-top:8px">Erstellt mit Deal Rechner Pro • ${new Date().toLocaleDateString('de-DE')}</div>
+</body></html>`);
+  win.document.close(); win.focus(); setTimeout(()=>win.print(),400);
+}
+
+// --- Address Autocomplete ---
+let searchTimer=null;
+async function searchAddressSuggestions() {
+  const query=txt('street');
+  const sugEl=$('suggestions'),infoEl=$('addressSearchInfo');
+  if(!sugEl)return;
+  sugEl.style.display='none'; sugEl.innerHTML='';
+  if(query.length<4)return;
+  if(infoEl)infoEl.style.display='block';
+  try{
+    const res=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=de&q=${encodeURIComponent(query)}`,{headers:{Accept:'application/json'}});
+    state.addressSuggestions=res.ok?await res.json():[];
+  }catch{state.addressSuggestions=[];}
+  finally{if(infoEl)infoEl.style.display='none';}
+  if(!state.addressSuggestions.length)return;
+  state.addressSuggestions.forEach(s=>{
+    const locality=s.address?.city||s.address?.town||s.address?.village||s.address?.municipality||'';
+    const postcode=s.address?.postcode||'';
+    const btn=document.createElement('button');
+    btn.type='button'; btn.className='suggestion';
+    btn.innerHTML=`<div style="font-weight:600;color:#2b2420">${(s.address?.road||s.display_name)+(s.address?.house_number?' '+s.address.house_number:'')}</div><div style="font-size:12px;color:#7a6d64">${[postcode,locality].filter(Boolean).join(' ')}</div>`;
+    btn.addEventListener('click',()=>{
+      const se=$('street'); if(se)se.value=(`${s.address?.road||''}${s.address?.house_number?' '+s.address.house_number:''}`).trim()||s.display_name;
+      const ze=$('zipCode'); if(ze)ze.value=postcode;
+      const ce=$('city'); if(ce)ce.value=locality;
+      sugEl.style.display='none'; sugEl.innerHTML='';
+      updateDealUI();
+    });
+    sugEl.appendChild(btn);
+  });
+  sugEl.style.display='block';
+}
+
+// --- Bind ---
+function bindDeal() {
+  ['dealName','purchasePrice','coldRent','livingSpace','yearBuilt','totalHausgeld','umlagefaehig'].forEach(id=>{
+    const el=$(id); if(el)el.addEventListener('input',updateDealUI);
+  });
+  ['street','zipCode','city'].forEach(id=>{
+    const el=$(id); if(el)el.addEventListener('input',()=>{
+      if(id==='street'){clearTimeout(searchTimer);searchTimer=setTimeout(searchAddressSuggestions,450);}
+      updateDealUI();
+    });
+  });
+  ['interestRate','repaymentRate','transferTax','notary','vacancyRisk','taxRate'].forEach(id=>{
+    const el=$(id); if(el)el.addEventListener('input',updateDealUI);
+  });
+  const tog=$('toggleAddressDetails');
+  if(tog)tog.addEventListener('click',()=>{
+    state.showAddressDetails=!state.showAddressDetails;
+    const wrap=$('addressDetailsWrap'); if(wrap)wrap.style.display=state.showAddressDetails?'block':'none';
+    tog.textContent=state.showAddressDetails?'Zuklappen':'Aufklappen';
+  });
+  document.querySelectorAll('#brokerButtons .btn').forEach(btn=>btn.addEventListener('click',()=>{state.broker=Number(btn.dataset.value||0);setActiveButton('#brokerButtons',state.broker);updateDealUI();}));
+  document.querySelectorAll('#microLocationButtons .btn').forEach(btn=>btn.addEventListener('click',()=>{state.microLocation=btn.dataset.value;setActiveButton('#microLocationButtons',state.microLocation);updateDealUI();}));
+  document.querySelectorAll('#afaModeButtons .btn').forEach(btn=>btn.addEventListener('click',()=>{state.afaMode=btn.dataset.value;setActiveButton('#afaModeButtons',state.afaMode);updateDealUI();}));
+  [$('saveDeal'),$('saveDealMobile')].forEach(btn=>{if(btn)btn.addEventListener('click',saveDeal);});
+  [$('exportPdf'),$('exportPdfMobile')].forEach(btn=>{if(btn)btn.addEventListener('click',exportPdf);});
+}
+function bindFinance() {
+  ['financePurchasePrice','financeEquity','financeLoanAmount','financeInterest','financeRepayment','financeYears'].forEach(id=>{
+    const el=$(id); if(el)el.addEventListener('input',updateFinanceUI);
+  });
+  const copy=$('copyDealToFinance');
+  if(copy)copy.addEventListener('click',()=>{
+    const v=computeValues();
+    const pp=$('financePurchasePrice'); if(pp)pp.value=v.purchasePrice||'';
+    const fl=$('financeLoanAmount'); if(fl)fl.value=v.purchasePrice||'';
+    const fi=$('financeInterest'); if(fi)fi.value=v.interestRate||'';
+    const fr=$('financeRepayment'); if(fr)fr.value=v.repaymentRate||'';
+    updateFinanceUI();
+  });
+  const recalc=$('recalcFinance'); if(recalc)recalc.addEventListener('click',updateFinanceUI);
+}
+function bindTabs() {
+  $('tabDeal').addEventListener('click',()=>{
+    $('dealPage').classList.add('active'); $('financePage').classList.remove('active');
+    $('tabDeal').classList.add('active'); $('tabFinance').classList.remove('active');
+  });
+  $('tabFinance').addEventListener('click',()=>{
+    $('financePage').classList.add('active'); $('dealPage').classList.remove('active');
+    $('tabFinance').classList.add('active'); $('tabDeal').classList.remove('active');
+    updateFinanceUI();
+  });
+}
+
+// --- Init ---
+try{const s=localStorage.getItem('immo-deals');state.deals=s?JSON.parse(s):[];}catch{state.deals=[];}
+bindTabs(); bindDeal(); bindFinance();
+updateDealUI(); renderSavedDeals();
+</script>
+</body>
+</html>
